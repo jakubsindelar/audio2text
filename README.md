@@ -38,3 +38,8 @@ npm run dev
 ```bash
 docker buildx build --platform linux/amd64,linux/arm64 -t audio2text:latest .
 ```
+
+## Licence
+
+[Apache License 2.0](LICENSE) — volně použitelné, upravitelné a šiřitelné.
+Copyright © 2026 Jakub Šindelář.
