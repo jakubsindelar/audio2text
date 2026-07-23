@@ -1,0 +1,12 @@
+services:
+  audio2text:
+    build: .
+    image: audio2text:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/data
+      - ./models:/models
+    env_file:
+      - .env
+    restart: unless-stopped

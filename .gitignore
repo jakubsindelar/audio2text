@@ -1,0 +1,20 @@
+# tajemství a lokální konfigurace
+.env
+.claude/settings.local.json
+
+# data a modely (volumes)
+data/*
+!data/.gitkeep
+models/*
+!models/.gitkeep
+
+# závislosti a buildy
+node_modules/
+frontend/dist/
+.venv/
+__pycache__/
+*.pyc
+
+# systémové
+.DS_Store
+*.log

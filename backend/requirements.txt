@@ -1,0 +1,16 @@
+# torch + torchaudio se instalují zvlášť v Dockerfile z CPU indexu
+# (https://download.pytorch.org/whl/cpu), aby se netahaly CUDA balíky.
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+sqlalchemy==2.0.36
+python-multipart==0.0.17
+faster-whisper==1.1.1
+pyannote.audio==3.3.2
+# pyannote 3.3.2 používá use_auth_token, které hub >= 1.0 odstranil
+huggingface_hub==0.25.2
+# pyannote ho importuje, ale nové verze závislostí ho už netahají
+matplotlib==3.9.2
+# Google OAuth přihlášení (OIDC)
+authlib==1.3.2
+itsdangerous==2.2.0
+httpx==0.27.2
