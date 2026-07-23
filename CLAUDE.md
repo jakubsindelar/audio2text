@@ -46,7 +46,7 @@ Jeden kontejner: FastAPI servíruje API i React build (`/app/static`).
 Stavy: `uploaded → transcribing → transcribed → koriguje_se → edited`, plus `error` (sloupec `chyba`) a `zastaveno`. `edited` (Zkorigováno) = všechny nevynechané věty schválené; `koriguje_se` = rozpracovaná korektura; přepočítává se při každém PUT se segmenty.
 Průběh přepisu: `progress` (0–1), `eta_s`, `faze` (prevod/model/prepis/diarizace), `doba_prepisu` (s).
 `segmenty` (JSON): `[{start, end, speaker, text, edited_text, approved, excluded}]` — `speaker` je stabilní label („Mluvčí 1"), uživatelská jména jsou v sloupci `mluvci` (JSON mapa).
-Export TXT skládá `edited_text ?? text`, přeskakuje `excluded`, mluvčí mapuje přes `mluvci`.
+Export TXT (UTF-8 s BOM) skládá `edited_text ?? text`, přeskakuje `excluded`, mluvčí mapuje přes `mluvci`; parametry `?speakers=&times=`; server vrací 409, dokud nejsou všechny nevynechané věty schválené.
 
 ## Konfigurace (.env)
 

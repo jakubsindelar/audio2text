@@ -4,6 +4,7 @@ import { StavBadge } from './StavBadge.jsx'
 import { TranscribeProgress, formatDuration } from './Progress.jsx'
 import SpeakerPanel from './SpeakerPanel.jsx'
 import SplitDialog from './SplitDialog.jsx'
+import ExportDialog from './ExportDialog.jsx'
 
 function formatTime(sec) {
   const m = Math.floor(sec / 60)
@@ -24,6 +25,7 @@ export default function RecordDetail({ id, onBack }) {
   const [filterSpeaker, setFilterSpeaker] = useState('')
   const [filterStav, setFilterStav] = useState('')
   const [splitIndex, setSplitIndex] = useState(null)
+  const [exportOpen, setExportOpen] = useState(false)
 
   const audioRef = useRef(null)
   const stopAtRef = useRef(null)
@@ -116,6 +118,20 @@ export default function RecordDetail({ id, onBack }) {
   const setEditedText = (index, value) => {
     if (segments[index].approved) return // schválená věta je zamčená
     updateSegment(index, { edited_text: value })
+  }
+
+  const approveAll = () => {
+    if (
+      !confirm(
+        'Schválit všechny věty? Věty s korekturou se schválí v opravené podobě, ostatní v originále.',
+      )
+    ) {
+      return
+    }
+    setSegments((prev) =>
+      prev.map((s) => (s.excluded || s.approved ? s : { ...s, approved: true })),
+    )
+    markDirty()
   }
 
   const clearAllEdits = () => {
@@ -265,7 +281,7 @@ export default function RecordDetail({ id, onBack }) {
             Přepsat znovu
           </button>
           <button
-            onClick={() => window.open(`/api/records/${id}/export`, '_blank')}
+            onClick={() => setExportOpen(true)}
             disabled={!allApproved}
             title={
               allApproved
@@ -326,6 +342,14 @@ export default function RecordDetail({ id, onBack }) {
               ✓ Schváleno {approvedCount}/{relevant.length}
               {excludedCount > 0 && ` · vynecháno ${excludedCount}`}
             </span>
+            <button
+              className="small"
+              onClick={approveAll}
+              disabled={allApproved}
+              title="Schválí všechny nevynechané věty najednou"
+            >
+              ✓ Schválit vše
+            </button>
             <button
               className="small danger"
               onClick={clearAllEdits}
@@ -475,6 +499,9 @@ export default function RecordDetail({ id, onBack }) {
                 </div>
               ))}
             </div>
+          )}
+          {exportOpen && (
+            <ExportDialog recordId={id} onClose={() => setExportOpen(false)} />
           )}
           {splitIndex !== null && segments[splitIndex] && (
             <SplitDialog

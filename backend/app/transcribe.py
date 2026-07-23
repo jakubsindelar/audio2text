@@ -321,17 +321,26 @@ def _assign_speakers(
             seg["speaker"] = czech_label(best_label)
 
 
+def _fmt_ts(sec: float) -> str:
+    total = int(sec)
+    h, rem = divmod(total, 3600)
+    m, s = divmod(rem, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
 def compose_text(
     segments: list[dict],
     use_edits: bool,
     speakers: bool = True,
     names: dict[str, str] | None = None,
+    times: bool = False,
 ) -> str:
-    """Složí segmenty do souvislého textu; při změně mluvčího nový odstavec.
+    """Složí segmenty do textu; při změně mluvčího nový odstavec.
 
     `names` mapuje rozpoznané mluvčí na uživatelská jména ("Mluvčí 1" → "Jana").
+    `times=True` dá každou větu na vlastní řádek s [start–konec].
     """
-    parts: list[str] = []
+    lines: list[str] = []
     current_speaker: str | None = None
     for seg in segments:
         if seg.get("excluded"):
@@ -342,9 +351,15 @@ def compose_text(
             continue
         speaker = seg.get("speaker")
         if speakers and speaker and speaker != current_speaker:
+            if lines:
+                lines.append("")
             display = (names or {}).get(speaker) or speaker
-            parts.append(f"\n\n{display}:\n{text}")
+            lines.append(f"{display}:")
             current_speaker = speaker
+        if times:
+            lines.append(f"[{_fmt_ts(seg['start'])}–{_fmt_ts(seg['end'])}] {text}")
+        elif lines and lines[-1] and not lines[-1].endswith(":"):
+            lines[-1] += " " + text
         else:
-            parts.append(" " + text if parts else text)
-    return "".join(parts).strip()
+            lines.append(text)
+    return "\n".join(lines).strip()

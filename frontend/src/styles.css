@@ -914,6 +914,36 @@ button.approve-on:hover:not(:disabled) {
   margin-top: 14px;
 }
 
+/* ---------- export dialog ---------- */
+.export-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0 4px;
+}
+
+.export-option {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.export-option input {
+  accent-color: var(--accent);
+}
+
+.export-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-left: 26px;
+  padding: 10px 14px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
 /* ---------- drobnosti ---------- */
 .spinner {
   display: inline-block;

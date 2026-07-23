@@ -200,19 +200,27 @@ def delete_record(record_id: int):
 
 
 @router.get("/records/{record_id}/export")
-def export_record(record_id: int, speakers: bool = True):
+def export_record(record_id: int, speakers: bool = True, times: bool = False):
     with SessionLocal() as db:
         record = _get_or_404(db, record_id)
         segments = json.loads(record.segmenty) if record.segmenty else []
         if not segments:
             raise HTTPException(status_code=409, detail="Záznam zatím nemá přepis")
+        # export až po schválení všech nevynechaných vět
+        relevant = [s for s in segments if not s.get("excluded")]
+        if not relevant or not all(s.get("approved") for s in relevant):
+            raise HTTPException(
+                status_code=409,
+                detail="Export je dostupný až po schválení všech vět",
+            )
         names = json.loads(record.mluvci) if record.mluvci else {}
         text = transcribe.compose_text(
-            segments, use_edits=True, speakers=speakers, names=names
+            segments, use_edits=True, speakers=speakers, names=names, times=times
         )
         filename = re.sub(r"[^\w. -]", "_", record.nazev or "prepis") + ".txt"
+    # BOM kvůli správné detekci UTF-8 ve Windows aplikacích (Word, Notepad)
     return Response(
-        content=text,
+        content="\ufeff" + text,
         media_type="text/plain; charset=utf-8",
         headers={
             "Content-Disposition": f'attachment; filename="{filename}"',
