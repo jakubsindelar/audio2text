@@ -1,6 +1,6 @@
 # MEMORY.md — deník projektu audio2text
 
-Průběžné poznámky o stavu, rozhodnutích a nápadech. Technický popis pro nové sessions je v [CLAUDE.md](CLAUDE.md), původní návrh v [PLAN.md](PLAN.md).
+Průběžné poznámky o stavu, rozhodnutích a nápadech. Technický popis pro nové sessions je v [CLAUDE.md](CLAUDE.md).
 
 ## Stav (10. 7. 2026)
 

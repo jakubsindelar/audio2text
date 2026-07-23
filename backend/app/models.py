@@ -1,4 +1,4 @@
-"""SQLite schéma (SQLAlchemy) — tabulka records dle PLAN.md."""
+"""SQLite schéma (SQLAlchemy) — tabulka records."""
 from datetime import datetime, timezone
 
 from sqlalchemy import Integer, String, Text, DateTime, create_engine

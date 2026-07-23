@@ -1,4 +1,4 @@
-"""REST API — /api/records… dle PLAN.md."""
+"""REST API — /api/records…."""
 import json
 import mimetypes
 import re

@@ -1,6 +1,6 @@
 # audio2text
 
-Lokální webová aplikace pro přepis českých audio nahrávek na text (faster-whisper + pyannote diarizace), ruční korekturu po segmentech a export do TXT. Detailní návrh viz [PLAN.md](PLAN.md).
+Lokální webová aplikace pro přepis českých audio nahrávek na text (faster-whisper + pyannote diarizace), ruční korekturu po segmentech a export do TXT.
 
 ## Spuštění (Docker)
 

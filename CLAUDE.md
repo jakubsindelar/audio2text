@@ -1,6 +1,6 @@
 # CLAUDE.md — audio2text
 
-Lokální webová aplikace pro přepis českých audio nahrávek (faster-whisper + pyannote diarizace), korekturu po větách a export do TXT. Jednouživatelská, bez autentizace, **vše běží lokálně — žádná data nesmí odcházet do cloudu** (požadavek uživatele). Detailní návrh: [PLAN.md](PLAN.md), deník projektu: [MEMORY.md](MEMORY.md).
+Lokální webová aplikace pro přepis českých audio nahrávek (faster-whisper + pyannote diarizace), korekturu po větách a export do TXT. Jednouživatelská (volitelně Google přihlášení pro provoz mimo localhost), **vše běží lokálně — žádná data nesmí odcházet do cloudu** (požadavek uživatele). Deník projektu: [MEMORY.md](MEMORY.md).
 
 Komunikace s uživatelem probíhá **česky**.
 
