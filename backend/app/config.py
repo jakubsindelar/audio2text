@@ -29,12 +29,33 @@ WHISPER_THREADS = _int("WHISPER_THREADS", max(1, (os.cpu_count() or 4) // MAX_JO
 # 1 = greedy (nejrychlejší), 5 = beam search (o něco přesnější, výrazně pomalejší)
 WHISPER_BEAM_SIZE = _int("WHISPER_BEAM_SIZE", 1)
 LANGUAGE = os.environ.get("LANGUAGE", "cs")
+# V7a: výpočetní zařízení — auto | cuda | mps | cpu. faster-whisper umí cuda/cpu
+# (mps se mapuje na cpu, CTranslate2 Metal neumí), pyannote umí i mps.
+DEVICE = (os.environ.get("DEVICE", "auto") or "auto").lower()
+# V7d: engine přepisu — auto | faster-whisper | mlx. auto = mlx na Apple Silicon
+# (device mps a mlx-whisper nainstalované), jinak faster-whisper.
+TRANSCRIBE_ENGINE = (os.environ.get("TRANSCRIBE_ENGINE", "auto") or "auto").lower()
+# MLX Whisper model (Apple Silicon / Metal) — MLX formát, stahuje se z HF
+MLX_WHISPER_MODEL = os.environ.get(
+    "MLX_WHISPER_MODEL", "mlx-community/whisper-large-v3-mlx"
+)
+# V7d: paměť MLX (Metal = unified memory, sdílená s celým PC). Bez limitu si MLX
+# může vzít skoro celou RAM. MLX_MEMORY_LIMIT_GB = tvrdý strop (0 = bez limitu;
+# run.sh nastaví default ~70 % RAM). MLX_CACHE_LIMIT_MB drží MLX od hromadění
+# uvolněných bufferů (menší = vrací víc RAM systému).
+MLX_MEMORY_LIMIT_GB = float(os.environ.get("MLX_MEMORY_LIMIT_GB", "") or "0")
+MLX_CACHE_LIMIT_MB = int(os.environ.get("MLX_CACHE_LIMIT_MB", "") or "512")
 
 # Diarizace: pyannote model je na HF gated → potřeba HF_TOKEN pro první stažení
 DIARIZATION = os.environ.get("DIARIZATION", "1") not in ("0", "false", "no", "")
 HF_TOKEN = os.environ.get("HF_TOKEN") or None
 DIARIZATION_MODEL = os.environ.get(
     "DIARIZATION_MODEL", "pyannote/speaker-diarization-3.1"
+)
+# V3b: práh kosinové podobnosti pro shodu s uloženým hlasovým profilem
+# (0–1; výš = přísnější). Nad prahem se jméno navrhne, nepřepisuje se automaticky.
+VOICE_MATCH_THRESHOLD = float(
+    os.environ.get("VOICE_MATCH_THRESHOLD", "") or "0.5"
 )
 
 
@@ -78,3 +99,10 @@ def session_secret() -> str:
 def ensure_dirs() -> None:
     for d in (DATA_DIR, AUDIO_DIR, MODELS_DIR):
         d.mkdir(parents=True, exist_ok=True)
+
+
+def audio_path_for(stored: str) -> Path:
+    """Skutečná cesta k audiu — název souboru proti AKTUÁLNÍMU AUDIO_DIR.
+    Záznamy tak fungují napříč Docker (/data/audio) a nativním během
+    (<projekt>/data/audio), kde se liší absolutní prefix v uloženém audio_path."""
+    return AUDIO_DIR / Path(stored).name

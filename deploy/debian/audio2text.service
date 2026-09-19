@@ -1,0 +1,31 @@
+# systemd unit pro audio2text (Debian 13 / Ubuntu).
+# Nahraď __USER__ (uživatel, pod kterým to poběží) a __PROJECT_DIR__ (absolutní
+# cesta ke kořeni projektu), ulož jako /etc/systemd/system/audio2text.service:
+#
+#   sed -e "s#__USER__#$USER#g" -e "s#__PROJECT_DIR__#$PWD#g" \
+#       deploy/debian/audio2text.service | sudo tee /etc/systemd/system/audio2text.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now audio2text
+#
+# Log:      journalctl -u audio2text -f
+# Restart:  sudo systemctl restart audio2text   (POZOR: zabije běžící přepisy,
+#           po startu se ale samy znovu zařadí do fronty – _requeue_unfinished)
+
+[Unit]
+Description=audio2text (lokální přepis českých nahrávek)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__PROJECT_DIR__
+# .env čte run.sh sám; přístup je řízen HOST v .env (default 127.0.0.1)
+ExecStart=/bin/bash __PROJECT_DIR__/deploy/debian/run.sh
+Restart=on-failure
+RestartSec=5
+# přepis může být dlouhý — nezabíjet službu za běhu bez potřeby
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

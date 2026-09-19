@@ -7,7 +7,29 @@ export default function RecordList({ onOpen, user }) {
   const [records, setRecords] = useState([])
   const [error, setError] = useState(null)
   const [uploading, setUploading] = useState(false)
+  const [offlineIds, setOfflineIds] = useState(() => new Set())
   const fileInput = useRef(null)
+
+  // které záznamy mají audio stažené pro offline (obsah cache 'audio-offline')
+  useEffect(() => {
+    if (typeof caches === 'undefined') return
+    let alive = true
+    caches
+      .open('audio-offline')
+      .then((c) => c.keys())
+      .then((reqs) => {
+        const ids = new Set()
+        for (const req of reqs) {
+          const m = req.url.match(/\/api\/records\/(\d+)\/audio/)
+          if (m) ids.add(Number(m[1]))
+        }
+        if (alive) setOfflineIds(ids)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
 
   const refresh = () => {
     api
@@ -113,7 +135,17 @@ export default function RecordList({ onOpen, user }) {
           <tbody>
             {records.map((r) => (
               <tr key={r.id} onClick={() => onOpen(r.id)}>
-                <td className="name">{r.nazev}</td>
+                <td className="name">
+                  {r.nazev}
+                  {offlineIds.has(r.id) && (
+                    <span
+                      className="offline-chip small"
+                      title="Audio je stažené pro offline korekturu"
+                    >
+                      ⬇︎
+                    </span>
+                  )}
+                </td>
                 <td>
                   <StavBadge stav={r.stav} />
                   {r.stav === 'transcribing' && r.progress > 0 && (

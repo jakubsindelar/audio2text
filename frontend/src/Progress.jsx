@@ -24,6 +24,8 @@ export function TranscribeProgress({ record, onCancel, busy }) {
   const pct = Math.round((record.progress ?? 0) * 100)
   const eta = formatEta(record.eta_s)
   const label = FAZE_LABELS[record.faze] ?? 'Čeká ve frontě…'
+  // faze je vyplněná, jen když se reálně počítá (jinak se čeká ve frontě)
+  const working = record.faze != null
 
   return (
     <div className="progress-box">
@@ -36,8 +38,9 @@ export function TranscribeProgress({ record, onCancel, busy }) {
           {label}
         </span>
         <span className="muted">
-          {pct > 0 && `${pct} %`}
-          {eta && ` · zbývá ${eta}`}
+          {/* procenta ukazuj vždy; když ETA ještě není, hlaš „výpočet času…" */}
+          {`${pct} %`}
+          {eta ? ` · zbývá ${eta}` : working ? ' · výpočet času…' : ''}
         </span>
       </div>
       <div className="progress-actions">

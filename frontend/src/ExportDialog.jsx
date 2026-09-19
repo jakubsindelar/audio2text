@@ -4,13 +4,15 @@ export default function ExportDialog({ recordId, onClose }) {
   const [rezim, setRezim] = useState('cisty') // 'cisty' | 'parametry'
   const [withSpeakers, setWithSpeakers] = useState(true)
   const [withTimes, setWithTimes] = useState(false)
+  const [withSections, setWithSections] = useState(true)
 
   const download = () => {
     const params = rezim === 'parametry'
     const speakers = params && withSpeakers ? 1 : 0
     const times = params && withTimes ? 1 : 0
+    const sections = params && withSections ? 1 : 0
     window.open(
-      `/api/records/${recordId}/export?speakers=${speakers}&times=${times}`,
+      `/api/records/${recordId}/export?speakers=${speakers}&times=${times}&sections=${sections}`,
       '_blank',
     )
     onClose()
@@ -62,6 +64,14 @@ export default function ExportDialog({ recordId, onClose }) {
                   onChange={(e) => setWithTimes(e.target.checked)}
                 />
                 <span>Časy v audio stopě ([0:00–0:05] u každé věty)</span>
+              </label>
+              <label className="export-option">
+                <input
+                  type="checkbox"
+                  checked={withSections}
+                  onChange={(e) => setWithSections(e.target.checked)}
+                />
+                <span>Úseky (názvy úseků jako nadpisy)</span>
               </label>
             </div>
           )}

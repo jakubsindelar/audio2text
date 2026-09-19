@@ -61,6 +61,14 @@ body {
   line-height: 1.5;
 }
 
+/* PWA (nainstalováno na telefon, standalone): obsah nesmí lézt pod status bar,
+   notch ani Dynamic Island — odsadíme podle bezpečných zón. V prohlížeči a na
+   desktopu jsou insety 0, takže se nic nezmění. */
+.app {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
 .page {
   max-width: 880px;
   margin: 0 auto;
@@ -124,6 +132,8 @@ body {
 .header-actions {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .title-input {
@@ -385,7 +395,7 @@ table.records .name {
   padding: 10px 14px;
   margin-bottom: 18px;
   position: sticky;
-  top: 12px;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
   z-index: 10;
 }
 
@@ -462,6 +472,114 @@ table.records .name {
   flex: 1;
 }
 
+/* V1 — nadpis úseku přes celou šířku editoru */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 20px 0 10px;
+  padding: 8px 12px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+}
+.section-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+.section-title {
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 600;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  color: var(--text);
+}
+.section-header.collapsed {
+  margin-bottom: 10px;
+}
+.section-header.active {
+  border-color: var(--accent);
+  border-left-width: 4px;
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.section-toggle {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+.section-summary {
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.section-moves {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.section-moves .small {
+  padding: 2px 7px;
+}
+/* výběr mluvčího přímo u segmentu — kompaktní */
+.speaker-select.seg-speaker {
+  max-width: 170px;
+}
+/* V3a — políčko počtu mluvčích v hlavičce */
+.count-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.count-input {
+  width: 62px;
+  padding: 6px 8px;
+  text-align: center;
+}
+/* V3b — návrh jména z hlasu + správa profilů */
+.small.suggestion {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.profile-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+}
+.profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.profile-add {
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.profile-add h4 {
+  margin: 0;
+}
+
 .segment {
   background: var(--panel);
   border: 1px solid var(--border);
@@ -483,8 +601,11 @@ table.records .name {
 }
 
 .segment.active {
+  border-color: var(--accent);
   border-left-color: var(--accent);
+  border-left-width: 4px;
   background: var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow);
 }
 
 .segment-meta {
@@ -666,8 +787,12 @@ table.records .name {
 .segment-actions {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
   justify-content: flex-end;
   margin-top: 8px;
+}
+.segment-meta {
+  flex-wrap: wrap;
 }
 
 button.approve-on {
@@ -971,5 +1096,175 @@ button.approve-on:hover:not(:disabled) {
 
   .editor-head h2:last-child {
     display: none;
+  }
+}
+
+/* ---------- telefon ---------- */
+@media (max-width: 640px) {
+  body {
+    font-size: 14px;
+  }
+  .page {
+    padding: 16px 12px 64px;
+  }
+
+  /* hlavička záznamu: vše na plnou šířku, nic nepřetéká z obrazovky */
+  .page-header {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .header-left {
+    min-width: 0;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .title-input {
+    flex: 1 1 100%;
+    order: 2; /* název záznamu na vlastní řádek pod tlačítko Zpět + stav */
+    min-width: 0;
+    font-size: 1.05rem;
+  }
+  .header-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .header-actions > button {
+    flex: 1 1 auto; /* tlačítka se rozprostřou a zalomí, ~2 na řádek */
+  }
+  .count-field {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+
+  /* kompaktnější tlačítka a mezery */
+  button {
+    padding: 9px 12px;
+    font-size: 0.85rem;
+  }
+  .editor-toolbar {
+    gap: 10px 12px;
+  }
+  .editor-row {
+    gap: 8px;
+  }
+
+  /* nadpis úseku: přehled i posuvníky hranic se zalomí pod název */
+  .section-summary {
+    flex: 1 1 100%;
+    order: 3;
+    white-space: normal;
+  }
+  .section-moves {
+    flex: 1 1 100%;
+    order: 4;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  /* seznam záznamů: tabulka → karty pod sebou (nepřetéká) */
+  table.records thead {
+    display: none;
+  }
+  table.records,
+  table.records tbody,
+  table.records tr,
+  table.records td {
+    display: block;
+    width: 100%;
+  }
+  table.records tr {
+    position: relative;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  table.records tbody tr:last-child {
+    border-bottom: none;
+  }
+  table.records td {
+    padding: 2px 0;
+    border-bottom: none;
+  }
+  table.records td.name {
+    font-size: 1.02rem;
+    padding-right: 88px; /* místo pro tlačítko Smazat vpravo nahoře */
+  }
+  table.records td.muted {
+    font-size: 0.8rem;
+  }
+  table.records td:last-child {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    padding: 0;
+    width: auto;
+  }
+
+  /* panel mluvčích: zalomit řádek a nechat jméno pružné (ne pevných 180px) */
+  .speaker-rows {
+    gap: 12px;
+  }
+  .speaker-row {
+    flex-wrap: wrap;
+  }
+  .speaker-row input {
+    width: auto;
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+}
+
+/* ---------- offline / fronta korektur ---------- */
+.offline-bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
+  padding: 6px 16px;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.offline-bar.offline {
+  background: rgba(220, 38, 38, 0.12);
+  color: var(--danger);
+}
+
+.offline-bar.syncing {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.offline-audio-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.offline-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: rgba(34, 197, 94, 0.14);
+  color: #15803d;
+}
+
+.name .offline-chip.small {
+  margin-left: 8px;
+  padding: 1px 7px;
+  font-size: 0.72rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .offline-chip {
+    color: #4ade80;
   }
 }

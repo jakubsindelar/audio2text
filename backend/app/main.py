@@ -20,10 +20,17 @@ async def lifespan(app: FastAPI):
     transcribe.start_worker()
     _requeue_unfinished()
     if config.AUTH_ENABLED:
-        logging.info(
-            "Google přihlášení zapnuto, povolené účty: %s",
-            ", ".join(sorted(config.ALLOWED_EMAILS)) or "(žádné!)",
-        )
+        if config.ALLOWED_EMAILS:
+            logging.info(
+                "Google přihlášení zapnuto, povolené účty: %s",
+                ", ".join(sorted(config.ALLOWED_EMAILS)),
+            )
+        else:
+            logging.warning(
+                "Google přihlášení zapnuto, ale ALLOWED_EMAILS je PRÁZDNÉ — "
+                "nikdo se nedostane dovnitř (každý účet dostane 403). "
+                "Doplň do .env aspoň svůj e-mail.",
+            )
     yield
 
 

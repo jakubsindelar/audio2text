@@ -36,8 +36,26 @@ class Record(Base):
     eta_s: Mapped[int | None] = mapped_column(Integer, nullable=True)
     faze: Mapped[str | None] = mapped_column(String, nullable=True)
     doba_prepisu: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # V3a: očekávaný počet mluvčích (nápověda pro diarizaci); None = pyannote hádá
+    pocet_mluvcich: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # V3b: hlasové otisky shluků JSON {"Mluvčí 1": [float,…]} (pro enrollment
+    # z přepisu) a návrhy jmen JSON {"Mluvčí 1": {"jmeno": …, "score": …}}
+    mluvci_embeddings: Mapped[str | None] = mapped_column(Text, nullable=True)
+    mluvci_navrhy: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=_now, onupdate=_now)
+
+
+class VoiceProfile(Base):
+    """V3b: uložený hlasový otisk známé osoby (jen lokálně, biometrická data)."""
+
+    __tablename__ = "voice_profiles"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    jmeno: Mapped[str] = mapped_column(String)
+    # JSON list[float] — embedding z pyannote/wespeaker
+    embedding: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=_now)
 
 
 engine = create_engine(
@@ -65,6 +83,9 @@ def _migrate() -> None:
             ("faze", "TEXT"),
             ("doba_prepisu", "INTEGER"),
             ("mluvci", "TEXT"),
+            ("pocet_mluvcich", "INTEGER"),
+            ("mluvci_embeddings", "TEXT"),
+            ("mluvci_navrhy", "TEXT"),
         ):
             if name not in existing:
                 conn.execute(text(f"ALTER TABLE records ADD COLUMN {name} {ddl}"))
